@@ -2,22 +2,24 @@ import discord
 import re
 import asyncio
 import random
+import os # 
 
-# === CONFIGURATION ===
-TOKEN = "TOKEN_DISCORD_LU_DISINI"
-CHANNEL_ID = 123456789012345678  # Ganti dengan ID Channel tempat lu main Mudae (Angka, tanpa kutip)
+
+TOKEN = os.getenv("DISCORD_TOKEN") 
+
+SERVER_ID = 897278336609452083   # Ganti dengan ID SERVER lu (Angka, tanpa kutip)
 MUDAE_ID = 432610292342587392    # ID Official Mudae (Jangan diubah)
-
 class MudaeSniper(discord.Client):
     async def on_ready(self):
         print("==================================================")
         print(f"🎯 SNIPER GHOST MODE AKTIF: {self.user.name}")
-        print("Mata elang mantau waifu... (Tekan Ctrl+C buat stop)")
+        print(f"Mode: SINGLE SERVER. Melototin semua channel di server lu...")
         print("==================================================")
 
     async def on_message(self, message):
-        # 1. Pastikan pesannya dari Mudae dan di channel yang bener
-        if message.channel.id != CHANNEL_ID or message.author.id != MUDAE_ID:
+        # 1. Pastikan pesannya ada di SERVER lu, dan murni dari Mudae
+        # message.guild bisa None kalau itu DM (pesan pribadi), jadi kita cegah error di sini
+        if message.guild is None or message.guild.id != SERVER_ID or message.author.id != MUDAE_ID:
             return
 
         # 2. Tarik nilai Kakera dari deskripsi embed
@@ -35,11 +37,11 @@ class MudaeSniper(discord.Client):
         # 4. LOGIKA EKSEKUSI (Snipe target!)
         if kakera_value > 300 or has_mention:
             alasan = "Wishlist" if has_mention else f"Kakera Tinggi ({kakera_value})"
-            print(f"\n[TARGET LOCKED] Waifu/Husbando terdeteksi! Alasan: {alasan}")
+            # Log nama channelnya juga biar lu tau Mudae-nya nongol di mana
+            print(f"\n[TARGET LOCKED di #{message.channel.name}] Waifu/Husbando terdeteksi! Alasan: {alasan}")
             
             # --- AKTING MANUSIA DIMULAI ---
             # Bikin waktu tunggu acak antara 1.2 detik sampai 2.8 detik
-            # Ini simulasi "mata baca nama -> tangan gerak ke mouse -> klik emot"
             jeda_kaget = random.uniform(1.2, 2.8)
             print(f"[*] Menyamar jadi manusia... Menunggu {jeda_kaget:.2f} detik sebelum nge-klik.")
             
@@ -49,9 +51,9 @@ class MudaeSniper(discord.Client):
             try:
                 # Kita tembak emot hati ke pesan tersebut
                 await message.add_reaction("❤️")
-                print(f"✅ [SUKSES] Berhasil nyolong waifu! (Reaction dikirim)")
+                print(f"✅ [SUKSES] Berhasil nyolong waifu di channel #{message.channel.name}!")
             except Exception as e:
-                print(f"❌ [GAGAL] Gagal nge-klik reaction: {e}")
+                print(f"❌ [GAGAL] Gagal nge-klik di #{message.channel.name}: {e}")
 
 # Inisialisasi bot tanpa intents aneh-aneh biar ringan
 client = MudaeSniper()
